@@ -1,4 +1,4 @@
-import { IpcMain } from 'electron';
+import { BrowserWindow, dialog, IpcMain, shell } from 'electron';
 import { DocumentService } from '../services/document-service';
 import { IndexingService } from '../services/indexing-service';
 import { QaService } from '../services/qa-service';
@@ -20,6 +20,20 @@ export function registerIpcHandlers(ipcMain: IpcMain, services: Services) {
 
   ipcMain.handle(IPC_CHANNELS.IMPORT_DOCUMENT, async (_event, filePath: string) => {
     return documentService.importDocument(filePath);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.PICK_DOCUMENTS, async event => {
+    const window = BrowserWindow.fromWebContents(event.sender);
+    const result = await dialog.showOpenDialog(window!, {
+      title: '导入知识文档',
+      properties: ['openFile', 'multiSelections'],
+      filters: [
+        { name: '文本与 Markdown', extensions: ['txt', 'md', 'markdown'] },
+        { name: '所有文件', extensions: ['*'] },
+      ],
+    });
+    if (result.canceled) return [];
+    return result.filePaths.map(filePath => documentService.importDocument(filePath));
   });
 
   ipcMain.handle(IPC_CHANNELS.GET_DOCUMENT, async (_event, id: string) => {
@@ -50,5 +64,14 @@ export function registerIpcHandlers(ipcMain: IpcMain, services: Services) {
 
   ipcMain.handle(IPC_CHANNELS.GET_HISTORY, async () => {
     return qaService.getHistory();
+  });
+
+
+  ipcMain.handle(IPC_CHANNELS.GET_APP_INFO, () => ({
+    dataDirectory: documentService.getDataDirectory(),
+  }));
+
+  ipcMain.handle(IPC_CHANNELS.OPEN_DATA_DIRECTORY, () => {
+    return shell.openPath(documentService.getDataDirectory());
   });
 }

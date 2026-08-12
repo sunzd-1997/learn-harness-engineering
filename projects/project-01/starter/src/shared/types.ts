@@ -10,6 +10,10 @@ export interface Document {
   chunks?: number;
 }
 
+export interface AppInfo {
+  dataDirectory: string;
+}
+
 export interface Chunk {
   id: string;
   documentId: string;
@@ -50,6 +54,7 @@ export const IPC_CHANNELS = {
   IMPORT_DOCUMENT: 'documents:import',
   GET_DOCUMENT: 'documents:get',
   DELETE_DOCUMENT: 'documents:delete',
+  PICK_DOCUMENTS: 'documents:pick',
 
   // Indexing
   START_INDEXING: 'indexing:start',
@@ -62,4 +67,6 @@ export const IPC_CHANNELS = {
 
   // App status
   GET_STATUS: 'app:status',
+  GET_APP_INFO: 'app:info',
+  OPEN_DATA_DIRECTORY: 'app:open-data-directory',
 } as const;

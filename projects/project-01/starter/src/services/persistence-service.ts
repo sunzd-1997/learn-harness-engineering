@@ -77,6 +77,14 @@ export class PersistenceService {
     return fs.existsSync(path.join(this.dataDir, relativePath));
   }
 
+  /** Remove a file stored under the application data directory. */
+  deleteFile(relativePath: string): void {
+    const fullPath = path.join(this.dataDir, relativePath);
+    if (fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
+      fs.unlinkSync(fullPath);
+    }
+  }
+
   /** Get the data directory path. */
   getDataDir(): string {
     return this.dataDir;

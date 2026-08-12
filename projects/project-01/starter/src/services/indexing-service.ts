@@ -31,6 +31,10 @@ export class IndexingService {
       }
       const chunks = this.chunkDocument(documentId, content);
       this.persistence.writeJson(`${CHUNKS_DIR}/${documentId}.json`, chunks);
+      const chunksMeta = this.persistence.readJson<Record<string, string[]>>(INDEX_META) ?? {};
+      chunksMeta[documentId] = chunks.map(chunk => chunk.id);
+      this.persistence.writeJson(INDEX_META, chunksMeta);
+      this.updateDocumentMetadata(documentId, chunks.length);
       return this.getStatus();
     }
 
@@ -47,10 +51,19 @@ export class IndexingService {
       const chunks = this.chunkDocument(doc.id, content);
       this.persistence.writeJson(`${CHUNKS_DIR}/${doc.id}.json`, chunks);
       chunksMeta[doc.id] = chunks.map(c => c.id);
+      this.updateDocumentMetadata(doc.id, chunks.length);
     }
 
     this.persistence.writeJson(INDEX_META, chunksMeta);
     return this.getStatus();
+  }
+
+  private updateDocumentMetadata(documentId: string, chunkCount: number): void {
+    const docs = this.persistence.readJson<Document[]>('documents-meta.json') ?? [];
+    const index = docs.findIndex(doc => doc.id === documentId);
+    if (index === -1) return;
+    docs[index] = { ...docs[index], status: 'indexed', chunks: chunkCount };
+    this.persistence.writeJson('documents-meta.json', docs);
   }
 
   /** Get current indexing status. */
